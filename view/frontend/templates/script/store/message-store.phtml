@@ -18,8 +18,8 @@ $script = <<<SCRIPT
             fetchCookies: '{$fetchCookies}',
             init() {
                 if (this.fetchLocalStorage) {
-                    Alpine.effect(() => {
-                        const messageSection = Alpine.store('LocalStorage').get('messages');
+                    Alpine.effect(sync () => {
+                        const messageSection = await Alpine.store('LocalStorage').get('messages');
                         if (messageSection && messageSection.messages) {
                             this.messages = [...this.messages, ...messageSection.messages];
                             this.reset();
