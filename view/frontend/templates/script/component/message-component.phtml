@@ -5,7 +5,6 @@ use MageOS\AlpineMessages\Config\Config;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 
-/** @version 1.1.8 */
 /** @var Template $block */
 /** @var Config $config */
 /** @var SecureHtmlRenderer $secureRenderer */
@@ -16,26 +15,8 @@ if (false === is_numeric($timeout) || $timeout < 0) {
     $timeout = $config->getMessagesTimeout();
 }
 
-$script = <<<SCRIPT
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('Messages', () => ({
-            messages: [],
-            timeout: {$timeout},
-            init() {
-                Alpine.effect(() => {
-                    this.messages = Alpine.store('Message').getMessages();
-                });
-            },
-            hasMessages() {
-                return this.messages.length > 0;
-            },
-            removeMessage() {
-                const type = this.\$el.getAttribute('data-message-type');
-                const text = this.\$el.getAttribute('data-message-text');
-                Alpine.store('Message').removeMessage(type, text);
-            },
-        }));
-    });
-SCRIPT;
+$script = '';
+$script .= 'const ALPINE_MESSAGE_COMPONENT_TIMEOUT = '.$timeout.";\n";
+$script .= file_get_contents(__DIR__.'/message-component.js');
 ?>
 <?= $secureRenderer->renderTag('script', [], $script, false); ?>

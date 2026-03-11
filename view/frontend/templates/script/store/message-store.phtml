@@ -4,97 +4,15 @@ declare(strict_types=1);
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 
-/** @version 1.1.8 */
 /** @var Template $block */
 /** @var SecureHtmlRenderer $secureRenderer */
 
-$fetchLocalStorage = (bool)$block->getSkipLocalStorage() ? 'false' : 'true';
-$fetchCookies = (bool)$block->getSkipCookies() ? 'false' : 'true';
-$script = <<<SCRIPT
-    document.addEventListener('alpine:init', () => {
-        Alpine.store('Message', {
-            messages: [],
-            fetchLocalStorage: '{$fetchLocalStorage}',
-            fetchCookies: '{$fetchCookies}',
-            init() {
-                if (this.fetchLocalStorage) {
-                    Alpine.effect(async () => {
-                        const messageSection = await Alpine.store('LocalStorage').get('messages');
-                        if (messageSection && messageSection.messages) {
-                            this.messages = [...this.messages, ...messageSection.messages];
-                            this.reset();
-                        }
-                    });
-                }
-            },
-            getMessages() {
-                const cookieMessages = this.getCookieMessages();
-                if (cookieMessages.length > 0) {
-                    this.messages = [...this.messages, ...cookieMessages];
-                    MageCookies.remove('mage-messages');
-                }
+$fetchLocalStorage = $block->getSkipLocalStorage() ? 'false' : 'true';
+$fetchCookies = $block->getSkipCookies() ? 'false' : 'true';
 
-                return this.messages;
-            },
-            getCookieMessages() {
-                if (!this.fetchCookies) {
-                    return [];
-                }
-
-                const cookieMessages = MageCookies.get('mage-messages') || [];
-                if (!cookieMessages instanceof Array) {
-                    MageCookies.remove('mage-messages');
-                    return [];
-                }
-
-                return cookieMessages;
-            },
-            addMessage(type, text) {
-                this.messages.push({type, text});
-            },
-            removeMessage(type, text) {
-                this.messages = this.messages.filter(message => {
-                    return !(message.type === type && message.text === text);
-                });
-            },
-            saveMessage(type, text) {
-                const messages = this.getMessagesFromStore();
-                messages.push({type, text});
-                this.setMessageInStore(messages);
-            },
-            addErrorMessage(text) {
-                this.addMessage('error', text);
-            },
-            addWarningMessage(text) {
-                this.addMessage('warning', text);
-            },
-            addSuccessMessage(text) {
-                this.addMessage('success', text);
-            },
-            addNoticeMessage(text) {
-                this.addMessage('notice', text);
-            },
-            reset() {
-                this.getStore().set('messages', {
-                    data_id: this.getStore().getNewSectionLifetime(),
-                    messages: []
-                });
-            },
-            getMessagesFromStore() {
-                const messagesSection = this.getStore().get('messages');
-                return messagesSection && messagesSection.messages ? messagesSection.messages : [];
-            },
-            setMessageInStore(messages) {
-                this.getStore().set('messages', {
-                    data_id: this.getStore().getNewSectionLifetime(),
-                    messages
-                });
-            },
-            getStore() {
-                return Alpine.store('LocalStorage');
-            }
-        });
-    });
-SCRIPT;
+$script = '';
+$script .= 'const ALPINE_MESSAGE_STORE_FETCH_LOCAL_STORAGE = '.$fetchLocalStorage.";\n";
+$script .= 'const ALPINE_MESSAGE_STORE_FETCH_COOKIES = '.$fetchCookies.";\n";
+$script .= file_get_contents(__DIR__.'/message-store.js');
 ?>
 <?= $secureRenderer->renderTag('script', [], $script, false); ?>
