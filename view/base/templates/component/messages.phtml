@@ -21,7 +21,7 @@ use Magento\Framework\View\Element\Template;
             :class="message.type">
             <div
                 class="inline-block"
-                x-html="message.text"
+                x-text="message.text"
             ></div>
             <button
                 :data-message-type="message.type"
