@@ -4,6 +4,7 @@ namespace MageOS\AlpineMessages\Config;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Magento\Store\Model\ScopeInterface;
 
 class Config implements ArgumentInterface
 {
@@ -15,7 +16,7 @@ class Config implements ArgumentInterface
 
     public function getMessagesTimeout(): int
     {
-        $timeout = (int)$this->scopeConfig->getValue('web/messages/timeout');
+        $timeout = (int)$this->scopeConfig->getValue('web/messages/timeout', ScopeInterface::SCOPE_STORE);
         if ($timeout <= 0) {
             return $this->defaultTimeout;
         }

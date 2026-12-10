@@ -4,6 +4,7 @@
     <module name="MageOS_AlpineMessages">
         <sequence>
             <module name="MageOS_AlpineLoader"/>
+            <module name="Magento_Store"/>
             <module name="MageOS_AlpineLocalStorage"/>
         </sequence>
     </module>
