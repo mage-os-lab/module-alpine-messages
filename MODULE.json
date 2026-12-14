@@ -1,0 +1,10 @@
+{
+    "module_name": "MageOS_AlpineMessages",
+    "composer_name": "mage-os/module-alpine-messages",
+    "sequence": [
+        "MageOS_AlpineLoader",
+        "Magento_Store",
+        "MageOS_AlpineLocalStorage"
+    ],
+    "phpstan_level": "8"
+}
